@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理后台 — 校园FAQ智能问答系统</title>
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+<div class="admin-container">
+    <!-- 顶部导航 -->
+    <header class="admin-header">
+        <div class="header-left">
+            <span class="logo">🏫</span>
+            <h1>校园FAQ管理后台</h1>
+        </div>
+        <div class="header-right">
+            <span class="server-status" id="serverStatus">● 检查连接...</span>
+            <a href="index.html" class="btn-back">← 返回用户端</a>
+        </div>
+    </header>
+
+    <div class="admin-body">
+        <!-- 侧边导航 -->
+        <nav class="admin-nav">
+            <a class="nav-item active" data-tab="dashboard" onclick="switchTab('dashboard')">
+                <span>📊</span> 概览
+            </a>
+            <a class="nav-item" data-tab="faqs" onclick="switchTab('faqs')">
+                <span>📚</span> FAQ管理
+            </a>
+            <a class="nav-item" data-tab="feedback" onclick="switchTab('feedback')">
+                <span>📮</span> 反馈管理
+            </a>
+            <a class="nav-item" data-tab="chatlogs" onclick="switchTab('chatlogs')">
+                <span>💬</span> 聊天日志
+            </a>
+        </nav>
+
+        <!-- 主内容区 -->
+        <main class="admin-content">
+            <!-- ====== 标签1: 概览 ====== -->
+            <section class="tab-content active" id="tab-dashboard">
+                <h2>📊 系统概览</h2>
+                <div class="stats-grid" id="statsGrid">
+                    <div class="stat-card"><div class="stat-value">-</div><div class="stat-label">FAQ总数</div></div>
+                    <div class="stat-card"><div class="stat-value">-</div><div class="stat-label">待处理反馈</div></div>
+                    <div class="stat-card"><div class="stat-value">-</div><div class="stat-label">总对话次数</div></div>
+                    <div class="stat-card"><div class="stat-value">-</div><div class="stat-label">匹配率</div></div>
+                </div>
+                <div class="card">
+                    <h3>分类统计</h3>
+                    <div class="category-stats" id="categoryStats">加载中...</div>
+                </div>
+            </section>
+
+            <!-- ====== 标签2: FAQ管理 ====== -->
+            <section class="tab-content" id="tab-faqs">
+                <div class="section-header">
+                    <h2>📚 FAQ知识库管理</h2>
+                    <div class="section-actions">
+                        <button class="btn-primary" onclick="openFaqModal()">＋ 新增</button>
+                        <button class="btn-secondary" onclick="openBatchImport()">📥 批量导入</button>
+                    </div>
+                </div>
+
+                <!-- 搜索筛选 -->
+                <div class="search-bar">
+                    <input type="text" id="faqSearch" placeholder="搜索问题或答案..." oninput="debounceSearch()">
+                    <select id="faqCategoryFilter" onchange="loadFaqs(1)">
+                        <option value="">全部分类</option>
+                        <option value="选课咨询">选课咨询</option>
+                        <option value="奖学金">奖学金</option>
+                        <option value="宿舍管理">宿舍管理</option>
+                        <option value="考试安排">考试安排</option>
+                        <option value="图书馆">图书馆</option>
+                        <option value="校园卡">校园卡</option>
+                        <option value="毕业就业">毕业就业</option>
+                        <option value="其他">其他</option>
+                    </select>
+                </div>
+
+                <div class="table-wrapper">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th style="width:50px">ID</th>
+                                <th style="width:22%">问题</th>
+                                <th style="width:26%">答案</th>
+                                <th style="width:80px">分类</th>
+                                <th style="width:60px">热门</th>
+                                <th style="width:100px">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="faqTableBody">
+                            <tr><td colspan="6" class="empty">加载中...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="pagination" id="faqPagination"></div>
+            </section>
+
+            <!-- ====== 标签3: 反馈管理 ====== -->
+            <section class="tab-content" id="tab-feedback">
+                <h2>📮 用户反馈管理</h2>
+                <div class="table-wrapper">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th style="width:50px">ID</th>
+                                <th>问题</th>
+                                <th style="width:120px">联系方式</th>
+                                <th style="width:100px">状态</th>
+                                <th style="width:160px">提交时间</th>
+                                <th style="width:90px">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="feedbackTableBody">
+                            <tr><td colspan="6" class="empty">加载中...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pagination" id="feedbackPagination"></div>
+            </section>
+
+            <!-- ====== 标签4: 聊天日志 ====== -->
+            <section class="tab-content" id="tab-chatlogs">
+                <h2>💬 聊天日志</h2>
+                <div class="search-bar">
+                    <input type="date" id="logStartDate">
+                    <span style="color:var(--gray-500)">至</span>
+                    <input type="date" id="logEndDate">
+                    <select id="logMatchedFilter">
+                        <option value="">全部状态</option>
+                        <option value="true">已匹配</option>
+                        <option value="false">未匹配</option>
+                    </select>
+                    <button class="btn-primary" onclick="loadChatLogs(1)">查询</button>
+                </div>
+                <div class="table-wrapper">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th style="width:50px">ID</th>
+                                <th style="width:18%">用户问题</th>
+                                <th style="width:18%">匹配问题</th>
+                                <th style="width:22%">答案摘要</th>
+                                <th style="width:70px">相似度</th>
+                                <th style="width:60px">匹配</th>
+                                <th style="width:140px">时间</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logTableBody">
+                            <tr><td colspan="7" class="empty">加载中...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pagination" id="logPagination"></div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<!-- ===== FAQ编辑弹窗 ===== -->
+<div class="modal-overlay" id="faqModal">
+    <div class="modal modal-lg">
+        <div class="modal-header">
+            <h3 id="faqModalTitle">新增FAQ</h3>
+            <button class="modal-close" onclick="closeFaqModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-row">
+                <div class="form-group flex-1">
+                    <label>问题 *</label>
+                    <input type="text" id="faqQuestion" placeholder="标准问题">
+                </div>
+                <div class="form-group" style="width:140px">
+                    <label>分类</label>
+                    <select id="faqCategory">
+                        <option value="选课咨询">选课咨询</option>
+                        <option value="奖学金">奖学金</option>
+                        <option value="宿舍管理">宿舍管理</option>
+                        <option value="考试安排">考试安排</option>
+                        <option value="图书馆">图书馆</option>
+                        <option value="校园卡">校园卡</option>
+                        <option value="毕业就业">毕业就业</option>
+                        <option value="其他">其他</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>答案 *</label>
+                <textarea id="faqAnswer" rows="4" placeholder="标准答案"></textarea>
+            </div>
+            <div class="form-row">
+                <div class="form-group flex-1">
+                    <label>关键词（逗号分隔）</label>
+                    <input type="text" id="faqKeywords" placeholder="如: 选修课,选课,时间">
+                </div>
+                <div class="form-group" style="width:100px">
+                    <label>热门</label>
+                    <label class="switch">
+                        <input type="checkbox" id="faqIsHot">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-cancel" onclick="closeFaqModal()">取消</button>
+            <button class="btn-primary" onclick="saveFaq()">保存</button>
+        </div>
+    </div>
+</div>
+
+<!-- ===== 批量导入弹窗 ===== -->
+<div class="modal-overlay" id="batchModal">
+    <div class="modal modal-lg">
+        <div class="modal-header">
+            <h3>📥 批量导入FAQ</h3>
+            <button class="modal-close" onclick="closeBatchModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p style="color:var(--gray-600);margin-bottom:12px;font-size:13px">每行一条，格式：<code>问题 | 答案 | 分类 | 关键词</code>（分类和关键词可选）</p>
+            <div class="form-group">
+                <textarea id="batchInput" rows="12" placeholder="选修课什么时候开始选课？ | 全校选修课通常在每学期第二周周一开放选课 | 选课咨询 | 选修课,选课
+奖学金多少钱？ | 国家奖学金8000元 | 奖学金 | 奖学金
+宿舍几点关门？ | 宿舍门禁23:30 | 宿舍管理 | 宿舍,门禁"></textarea>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-cancel" onclick="closeBatchModal()">取消</button>
+            <button class="btn-primary" onclick="submitBatchImport()">开始导入</button>
+        </div>
+    </div>
+</div>
+
+<!-- ===== 反馈处理弹窗 ===== -->
+<div class="modal-overlay" id="feedbackEditModal">
+    <div class="modal modal-md">
+        <div class="modal-header">
+            <h3>处理反馈</h3>
+            <button class="modal-close" onclick="closeFeedbackEditModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label>用户问题</label>
+                <textarea id="feedbackDetailQuestion" rows="2" readonly></textarea>
+            </div>
+            <div class="form-group">
+                <label>处理状态</label>
+                <select id="feedbackDetailStatus">
+                    <option value="待处理">待处理</option>
+                    <option value="已采纳">已采纳</option>
+                    <option value="已忽略">已忽略</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>管理员备注</label>
+                <textarea id="feedbackDetailRemark" rows="3" placeholder="备注信息..."></textarea>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-cancel" onclick="closeFeedbackEditModal()">取消</button>
+            <button class="btn-primary" onclick="saveFeedbackStatus()">保存</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/admin.js"></script>
+</body>
+</html>

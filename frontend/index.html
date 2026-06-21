@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>校园FAQ智能问答系统</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app-container">
+    <!-- 顶部导航 -->
+    <header class="app-header">
+        <div class="header-left">
+            <span class="logo">🏫</span>
+            <h1>校园FAQ智能问答系统</h1>
+        </div>
+        <div class="header-right">
+            <a href="admin.html" class="btn-link">⚙ 管理后台</a>
+        </div>
+    </header>
+
+    <div class="main-wrapper">
+        <!-- 左侧：热门问题 -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h3>📌 热门问题</h3>
+                <span class="badge" id="hotCount">0</span>
+            </div>
+            <div class="sidebar-content" id="hotQuestions">
+                <div class="loading-text">加载中...</div>
+            </div>
+        </aside>
+
+        <!-- 右侧：聊天区域 -->
+        <main class="chat-area">
+            <div class="chat-messages" id="chatMessages">
+                <div class="message system">
+                    <div class="avatar">🤖</div>
+                    <div class="bubble">
+                        <p>你好！我是校园智能问答助手 🎓</p>
+                        <p>你可以问我关于 <strong>选课、奖学金、宿舍、考试、图书馆、校园卡、毕业就业</strong> 等方面的问题，也可以点击左侧热门问题快速提问！</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-input-area">
+                <div class="input-wrapper">
+                    <input type="text" id="questionInput" placeholder="输入你的问题，例如：奖学金怎么申请？" maxlength="200">
+                    <button class="btn-send" id="sendBtn" onclick="askQuestion()">
+                        <span>发送</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                    </button>
+                </div>
+                <div class="input-actions">
+                    <button class="btn-feedback" id="feedbackBtn" onclick="openFeedback()" style="display:none">
+                        📮 反馈该问题未收录
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- 反馈弹窗 -->
+<div class="modal-overlay" id="feedbackModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>📮 提交反馈</h3>
+            <button class="modal-close" onclick="closeFeedback()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label>您的问题</label>
+                <textarea id="feedbackQuestion" rows="2" readonly></textarea>
+            </div>
+            <div class="form-group">
+                <label>联系方式（选填）</label>
+                <input type="text" id="feedbackContact" placeholder="手机号或邮箱，方便我们回复您">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-cancel" onclick="closeFeedback()">取消</button>
+            <button class="btn-primary" onclick="submitFeedback()">提交反馈</button>
+        </div>
+    </div>
+</div>
+
+<!-- 反馈成功提示 -->
+<div class="toast" id="toast"></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>

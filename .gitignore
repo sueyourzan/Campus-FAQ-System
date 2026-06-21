@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 数据库
+*.db
+*.sqlite3
+
+# 日志
+logs/
+*.log
+
+# 临时文件
+*.tmp
+*.temp
+preprocess_output/
+
+# Excel数据文件（可选，根据需要注释/取消注释）
+# data/campus_faq_full.xlsx
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 虚拟环境
+campus-faq/
+
+# 模型文件
+*.pkl
+*.model
+model/
