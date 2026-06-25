@@ -52,6 +52,28 @@
                     <h3>分类统计</h3>
                     <div class="category-stats" id="categoryStats">加载中...</div>
                 </div>
+                <div class="card">
+                    <h3>🤖 AI模型状态</h3>
+                    <div class="model-status" id="modelStatus">
+                        <div class="model-item">
+                            <span class="model-name">TF-IDF向量化器</span>
+                            <span class="model-badge" id="tfidfStatus">检查中...</span>
+                        </div>
+                        <div class="model-item">
+                            <span class="model-name">Word2Vec语义模型</span>
+                            <span class="model-badge" id="word2vecStatus">检查中...</span>
+                        </div>
+                        <div class="model-item">
+                            <span class="model-name">TextCNN深度模型</span>
+                            <span class="model-badge" id="textcnnStatus">检查中...</span>
+                        </div>
+                        <div class="model-item">
+                            <span class="model-name">文本分类器</span>
+                            <span class="model-badge" id="classifierStatus">检查中...</span>
+                        </div>
+                    </div>
+                    <button class="btn-primary" onclick="trainModels()" style="margin-top:16px">🔄 训练/更新模型</button>
+                </div>
             </section>
 
             <!-- ====== 标签2: FAQ管理 ====== -->
@@ -246,7 +268,7 @@
         <div class="modal-body">
             <div class="form-group">
                 <label>用户问题</label>
-                <textarea id="feedbackDetailQuestion" rows="2" readonly></textarea>
+                <textarea id="feedbackDetailQuestion" rows="2" placeholder="用户反馈的问题"></textarea>
             </div>
             <div class="form-group">
                 <label>处理状态</label>

@@ -172,6 +172,41 @@ body {
     font-weight: 600;
 }
 
+/* ==================== Model Status ==================== */
+.model-status {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.model-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: var(--gray-50);
+    border-radius: 8px;
+    border: 1px solid var(--gray-200);
+}
+.model-name {
+    font-size: 14px;
+    color: var(--gray-700);
+    font-weight: 500;
+}
+.model-badge {
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+}
+.model-badge.ready {
+    background: var(--green-bg);
+    color: var(--green);
+}
+.model-badge.not-ready {
+    background: var(--red-bg);
+    color: var(--red);
+}
+
 /* ==================== Search ==================== */
 .search-bar {
     display: flex;

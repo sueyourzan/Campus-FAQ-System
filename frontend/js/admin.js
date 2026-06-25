@@ -11,6 +11,7 @@ let currentFeedbackId = null;
 document.addEventListener('DOMContentLoaded', () => {
     checkServer();
     loadStats();
+    loadModelStatus();
     loadFaqs(1);
     loadFeedback(1);
     loadChatLogs(1);
@@ -344,14 +345,20 @@ function closeFeedbackEditModal() {
 
 async function saveFeedbackStatus() {
     if (!currentFeedbackId) return;
+    const question = document.getElementById('feedbackDetailQuestion').value.trim();
     const status = document.getElementById('feedbackDetailStatus').value;
     const remark = document.getElementById('feedbackDetailRemark').value.trim();
+
+    if (!question) {
+        showToast('❌ 问题内容不能为空');
+        return;
+    }
 
     try {
         const res = await fetch(`${API_BASE}/api/admin/feedback/${currentFeedbackId}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ status, remark }),
+            body: JSON.stringify({ question, status, remark }),
         });
         const result = await res.json();
         if (result.code === 200) {
@@ -435,4 +442,46 @@ function showToast(msg) {
     toast.textContent = msg;
     toast.classList.add('show');
     setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+// ==================== 5. 模型管理 ====================
+async function loadModelStatus() {
+    try {
+        const res = await fetch(`${API_BASE}/api/admin/models/status`);
+        const result = await res.json();
+        if (result.code !== 200) throw new Error();
+
+        const data = result.data;
+        document.getElementById('tfidfStatus').textContent = data.tfidf_ready ? '✅ 就绪' : '❌ 未训练';
+        document.getElementById('tfidfStatus').className = 'model-badge ' + (data.tfidf_ready ? 'ready' : 'not-ready');
+        document.getElementById('word2vecStatus').textContent = data.word2vec_ready ? '✅ 就绪' : '❌ 未训练';
+        document.getElementById('word2vecStatus').className = 'model-badge ' + (data.word2vec_ready ? 'ready' : 'not-ready');
+        document.getElementById('textcnnStatus').textContent = data.textcnn_ready ? '✅ 就绪' : '❌ 未训练';
+        document.getElementById('textcnnStatus').className = 'model-badge ' + (data.textcnn_ready ? 'ready' : 'not-ready');
+        document.getElementById('classifierStatus').textContent = data.classifier_ready ? '✅ 就绪' : '❌ 未训练';
+        document.getElementById('classifierStatus').className = 'model-badge ' + (data.classifier_ready ? 'ready' : 'not-ready');
+    } catch {
+        document.getElementById('tfidfStatus').textContent = '⚠ 无法获取';
+        document.getElementById('word2vecStatus').textContent = '⚠ 无法获取';
+        document.getElementById('textcnnStatus').textContent = '⚠ 无法获取';
+        document.getElementById('classifierStatus').textContent = '⚠ 无法获取';
+    }
+}
+
+async function trainModels() {
+    if (!confirm('确定要训练/更新AI模型吗？这可能需要几秒钟。')) return;
+
+    showToast('⏳ 正在训练模型，请稍候...');
+    try {
+        const res = await fetch(`${API_BASE}/api/admin/models/train`, { method: 'POST' });
+        const result = await res.json();
+        if (result.code === 200) {
+            showToast('✅ 模型训练完成');
+            loadModelStatus();
+        } else {
+            showToast('❌ ' + (result.message || '训练失败'));
+        }
+    } catch {
+        showToast('❌ 网络错误');
+    }
 }
